@@ -1,0 +1,8 @@
+<UserControl x:Class="OnlineElectronicsStore.Exchange.UI.CurrencyPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ComboBox x:Name="Currencies" ItemsSource="{Binding Options}" DisplayMemberPath="Code"
+              SelectedValuePath="Currency" SelectedValue="{Binding Current, Mode=OneWay}" Width="96"
+              SelectionChanged="SelectCurrency" AutomationProperties.Name="Валюта отображения"
+              ToolTip="Валюта отображения" />
+</UserControl>

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\modules\Catalog\OnlineElectronicsStore.Catalog.Infrastructure\OnlineElectronicsStore.Catalog.Infrastructure.csproj" />
+        <ProjectReference Include="../../modules/Catalog/OnlineElectronicsStore.Catalog.Domain/OnlineElectronicsStore.Catalog.Domain.csproj" />
+        <ProjectReference Include="../../modules/Catalog/OnlineElectronicsStore.Catalog.Application/OnlineElectronicsStore.Catalog.Application.csproj" />
+        <ProjectReference Include="../../modules/Customers/OnlineElectronicsStore.Customers.Domain/OnlineElectronicsStore.Customers.Domain.csproj" />
+        <ProjectReference Include="../../modules/Customers/OnlineElectronicsStore.Customers.Application/OnlineElectronicsStore.Customers.Application.csproj" />
+        <ProjectReference Include="../../modules/Orders/OnlineElectronicsStore.Orders.Domain/OnlineElectronicsStore.Orders.Domain.csproj" />
+        <ProjectReference Include="../../modules/Orders/OnlineElectronicsStore.Orders.Application/OnlineElectronicsStore.Orders.Application.csproj" />
+        <ProjectReference Include="../../modules/Exchange/OnlineElectronicsStore.Exchange.Application/OnlineElectronicsStore.Exchange.Application.csproj" />
+        <ProjectReference Include="../../shared-kernel/OnlineElectronicsStore.SharedKernel/OnlineElectronicsStore.SharedKernel.csproj" />
+        <ProjectReference Include="..\..\modules\Orders\OnlineElectronicsStore.Orders.Infrastructure\OnlineElectronicsStore.Orders.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\modules\Customers\OnlineElectronicsStore.Customers.Infrastructure\OnlineElectronicsStore.Customers.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\modules\Exchange\OnlineElectronicsStore.Exchange.Infrastructure\OnlineElectronicsStore.Exchange.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\modules\Catalog\OnlineElectronicsStore.Catalog.UI\OnlineElectronicsStore.Catalog.UI.csproj" />
+        <ProjectReference Include="..\..\modules\Orders\OnlineElectronicsStore.Orders.UI\OnlineElectronicsStore.Orders.UI.csproj" />
+        <ProjectReference Include="..\..\modules\Customers\OnlineElectronicsStore.Customers.UI\OnlineElectronicsStore.Customers.UI.csproj" />
+        <ProjectReference Include="..\..\modules\Exchange\OnlineElectronicsStore.Exchange.UI\OnlineElectronicsStore.Exchange.UI.csproj" />
+        <ProjectReference Include="..\..\platform\OnlineElectronicsStore.Platform\OnlineElectronicsStore.Platform.csproj" />
+        <ProjectReference Include="..\..\platform\OnlineElectronicsStore.Platform.Infrastructure\OnlineElectronicsStore.Platform.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\design-system\OnlineElectronicsStore.DesignSystem\OnlineElectronicsStore.DesignSystem.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+    </ItemGroup>
+</Project>

@@ -1,0 +1,99 @@
+<UserControl x:Class="OnlineElectronicsStore.AnalyticsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Load">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <ComboBox x:Name="PeriodPicker" DockPanel.Dock="Right" Width="180" IsEnabled="False"
+                      DisplayMemberPath="Label" AutomationProperties.Name="Период аналитики"
+                      SelectionChanged="PeriodChanged" />
+            <TextBlock Text="Аналитика" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Border x:Name="Message" Style="{StaticResource Plate}" VerticalAlignment="Top">
+                    <TextBlock x:Name="MessageText" Text="Загрузка аналитики…" Style="{StaticResource MutedText}"
+                               AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+                </Border>
+                <Grid x:Name="Charts" SizeChanged="ResizeCharts" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border x:Name="TimelineCard" Grid.ColumnSpan="3" Style="{StaticResource Plate}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,16">
+                                <TextBlock x:Name="OrderTotal" DockPanel.Dock="Right" Style="{StaticResource DetailTitle}"
+                                           Margin="8,0,0,0" />
+                                <TextBlock Text="Заказы по датам" Style="{StaticResource DetailTitle}" />
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="164" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="0,0,8,0">
+                                    <TextBlock x:Name="TopValue" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                               Style="{StaticResource MutedText}" />
+                                    <TextBlock x:Name="MiddleValue" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                               Style="{StaticResource MutedText}" />
+                                    <TextBlock Text="0" VerticalAlignment="Bottom" HorizontalAlignment="Right" Style="{StaticResource MutedText}" />
+                                </Grid>
+                                <Grid Grid.Column="1" Margin="0,8,2,8">
+                                    <Border Height="1" VerticalAlignment="Top" Background="{DynamicResource LineBrush}" />
+                                    <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource LineBrush}" />
+                                    <Border Height="1" VerticalAlignment="Bottom" Background="{DynamicResource LineBrush}" />
+                                    <Canvas x:Name="Plot" SizeChanged="ResizePlot" Background="Transparent">
+                                        <Polyline x:Name="Trend" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" />
+                                        <Ellipse x:Name="SinglePoint" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                                    </Canvas>
+                                </Grid>
+                                <Grid Grid.Column="1" Grid.Row="1" Margin="0,4,2,0">
+                                    <TextBlock x:Name="FirstDate" HorizontalAlignment="Left" Style="{StaticResource MutedText}" />
+                                    <TextBlock x:Name="MiddleDate" HorizontalAlignment="Center" Style="{StaticResource MutedText}" />
+                                    <TextBlock x:Name="LastDate" HorizontalAlignment="Right" Style="{StaticResource MutedText}" />
+                                </Grid>
+                            </Grid>
+                            <TextBlock Text="Без отменённых заказов" Margin="0,12,0,0" Style="{StaticResource MutedText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="CategoriesCard" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,16,0,0"
+                            Style="{StaticResource Plate}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Товары в заказах" Style="{StaticResource DetailTitle}" Margin="0,0,0,4" />
+                            <TextBlock Text="По категориям, шт." Style="{StaticResource MutedText}" Margin="0,0,0,12" />
+                            <ItemsControl x:Name="CategoryBars" Grid.IsSharedSizeScope="True">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="112" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="Quantities" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                            <ProgressBar Grid.Column="1" Height="8" VerticalAlignment="Center"
+                                                         Maximum="{Binding Maximum}" Value="{Binding Quantity}" Focusable="False"
+                                                         AutomationProperties.Name="{Binding Name}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Quantity, StringFormat=N0}" Margin="8,0,0,0"
+                                                       HorizontalAlignment="Right" Style="{StaticResource MutedText}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

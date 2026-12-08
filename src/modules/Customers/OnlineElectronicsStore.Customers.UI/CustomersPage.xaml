@@ -1,0 +1,106 @@
+<UserControl x:Class="OnlineElectronicsStore.Customers.UI.CustomersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ds="clr-namespace:OnlineElectronicsStore.DesignSystem;assembly=OnlineElectronicsStore.DesignSystem"
+             Loaded="LoadCustomers">
+    <DockPanel>
+        <DockPanel.Style>
+            <Style TargetType="DockPanel">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </DockPanel.Style>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Content="Добавить" Click="Add"
+                    AutomationProperties.Name="Добавить покупателя" Style="{StaticResource PrimaryButton}" />
+            <TextBlock Text="Покупатели" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="240" MinWidth="184" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource MasterTablePlate}">
+                <Border.Resources>
+                    <Style x:Key="TableFooter" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding VisibleCount}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Resources>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding VisibleCount, StringFormat=Всего {0}}"
+                               Style="{StaticResource TableFooter}" Margin="0,8,0,0" />
+                    <Grid>
+                        <DataGrid x:Name="CustomerTable" ItemsSource="{Binding Customers}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                  IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
+                                  SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
+                                  SelectionChanged="AnimateSelection" MouseDoubleClick="EditWithMouse" PreviewKeyDown="EditWithKeyboard"
+                                  AutomationProperties.Name="Покупатели">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="1*"
+                                                    ElementStyle="{StaticResource TableBodyText}" />
+                                <DataGridTextColumn Header="Почта" Binding="{Binding Email}" Width="1.15*"
+                                                    ElementStyle="{StaticResource TableSecondaryText}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="{Binding EmptyMessage}" Margin="12,72,12,0" VerticalAlignment="Top"
+                                   TextWrapping="Wrap" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding VisibleCount}" Value="0" />
+                                                <Condition Binding="{Binding IsBusy}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <GridSplitter Grid.Column="1" AutomationProperties.Name="Ширина карточки покупателя" Style="{StaticResource ColumnSplitter}" />
+            <Border Grid.Column="2" Style="{StaticResource DetailsPlate}"
+                    AutomationProperties.Name="Карточка покупателя">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="DetailsContent">
+                        <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource DetailTitle}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Selected.Email}" Margin="0,8,0,0"
+                                   Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Selected.Phone}" Margin="0,4,0,0" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Selected.Phone}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <DockPanel Margin="0,16,0,0">
+                            <ds:GlyphButton DockPanel.Dock="Right" Glyph="{StaticResource RemoveIcon}"
+                                    AutomationProperties.Name="Удалить покупателя" ToolTip="Удалить"
+                                    Click="Delete" Style="{StaticResource DangerIconButton}" />
+                            <Button Content="Изменить" HorizontalAlignment="Left"
+                                    AutomationProperties.Name="Изменить покупателя" ToolTip="Изменить (F2)"
+                                    Click="Edit" Style="{StaticResource FieldButton}" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

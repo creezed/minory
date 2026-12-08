@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OnlineElectronicsStore.Catalog.Domain/OnlineElectronicsStore.Catalog.Domain.csproj" />
+    <ProjectReference Include="../../../building-blocks/OnlineElectronicsStore.BuildingBlocks.Domain/OnlineElectronicsStore.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="../../../shared-kernel/OnlineElectronicsStore.SharedKernel/OnlineElectronicsStore.SharedKernel.csproj" />
+    <ProjectReference Include="../../../platform/OnlineElectronicsStore.Platform/OnlineElectronicsStore.Platform.csproj" />
+    <ProjectReference Include="../../Exchange/OnlineElectronicsStore.Exchange.Application/OnlineElectronicsStore.Exchange.Application.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

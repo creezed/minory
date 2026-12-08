@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OnlineElectronicsStore.Catalog.Application/OnlineElectronicsStore.Catalog.Application.csproj" />
+    <ProjectReference Include="../OnlineElectronicsStore.Catalog.Domain/OnlineElectronicsStore.Catalog.Domain.csproj" />
+    <ProjectReference Include="../../../building-blocks/OnlineElectronicsStore.BuildingBlocks.Domain/OnlineElectronicsStore.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="../../../shared-kernel/OnlineElectronicsStore.SharedKernel/OnlineElectronicsStore.SharedKernel.csproj" />
+    <ProjectReference Include="../../../platform/OnlineElectronicsStore.Platform/OnlineElectronicsStore.Platform.csproj" />
+    <ProjectReference Include="../../../platform/OnlineElectronicsStore.Platform.Infrastructure/OnlineElectronicsStore.Platform.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="HtmlAgilityPack" />
+    <EmbeddedResource Include="Images/*.png" />
+    <InternalsVisibleTo Include="OnlineElectronicsStore.Tests" />
+  </ItemGroup>
+</Project>

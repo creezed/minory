@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\OnlineElectronicsStore.Exchange.Application\OnlineElectronicsStore.Exchange.Application.csproj" />
+        <ProjectReference Include="..\OnlineElectronicsStore.Exchange.Domain\OnlineElectronicsStore.Exchange.Domain.csproj" />
+        <ProjectReference Include="..\..\..\shared-kernel\OnlineElectronicsStore.SharedKernel\OnlineElectronicsStore.SharedKernel.csproj" />
+        <ProjectReference Include="../../../platform/OnlineElectronicsStore.Platform/OnlineElectronicsStore.Platform.csproj" />
+        <ProjectReference Include="..\..\..\platform\OnlineElectronicsStore.Platform.Infrastructure\OnlineElectronicsStore.Platform.Infrastructure.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="Newtonsoft.Json" />
+        <InternalsVisibleTo Include="OnlineElectronicsStore.Tests" />
+    </ItemGroup>
+</Project>

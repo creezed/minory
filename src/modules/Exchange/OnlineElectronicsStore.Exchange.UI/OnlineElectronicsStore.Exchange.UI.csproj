@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\OnlineElectronicsStore.Exchange.Application\OnlineElectronicsStore.Exchange.Application.csproj" />
+        <ProjectReference Include="..\..\..\shared-kernel\OnlineElectronicsStore.SharedKernel\OnlineElectronicsStore.SharedKernel.csproj" />
+        <ProjectReference Include="..\..\..\platform\OnlineElectronicsStore.Platform\OnlineElectronicsStore.Platform.csproj" />
+        <ProjectReference Include="..\..\..\design-system\OnlineElectronicsStore.DesignSystem\OnlineElectronicsStore.DesignSystem.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+</Project>

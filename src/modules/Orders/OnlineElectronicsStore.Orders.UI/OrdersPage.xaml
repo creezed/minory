@@ -1,0 +1,69 @@
+<UserControl x:Class="OnlineElectronicsStore.Orders.UI.OrdersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ds="clr-namespace:OnlineElectronicsStore.DesignSystem;assembly=OnlineElectronicsStore.DesignSystem" Loaded="Load">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button x:Name="NewOrder" DockPanel.Dock="Right" Content="Новый заказ" Click="Add" Style="{StaticResource PrimaryButton}" />
+            <TextBlock Text="Заказы" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="250" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="218" MinWidth="168" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource MasterTablePlate}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" Margin="0,8,0,0" Style="{StaticResource MutedText}" />
+                    <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding Selected, Mode=TwoWay}" CanUserAddRows="False"
+                              IsReadOnly="True" AutoGenerateColumns="False" HeadersVisibility="Column" SelectionMode="Single"
+                              Style="{StaticResource CompactTable}" AutomationProperties.Name="Заказы">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Заказ" Binding="{Binding Number}" Width="*" ElementStyle="{StaticResource TableBodyText}" />
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*" ElementStyle="{StaticResource TableBodyText}" />
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding Total}" SortMemberPath="Amount" Width="*" ElementStyle="{StaticResource TableBodyText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <GridSplitter Grid.Column="1" Style="{StaticResource ColumnSplitter}"
+                          AutomationProperties.Name="Ширина карточки заказа" />
+            <Border Grid.Column="2" Style="{StaticResource DetailsPlate}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Selected.Number}" Style="{StaticResource DetailTitle}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Selected.Customer}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Selected.Date}" Style="{StaticResource MutedText}" />
+                        <ds:StatusBadge Text="{Binding Selected.Status}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        <ItemsControl ItemsSource="{Binding Selected.Lines}" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Total}" Style="{StaticResource MutedText}" />
+                                        <TextBlock Text="{Binding Quantity, StringFormat=Количество {0}}" Style="{StaticResource MutedText}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Selected.Total}" Style="{StaticResource BrandTitle}" Margin="0,4,0,8" />
+                        <StackPanel x:Name="StatusTools">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Selected.Transitions.Length}" Value="0"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <ComboBox x:Name="StatusPicker" ItemsSource="{Binding Selected.Transitions}" DisplayMemberPath="Label"
+                                      AutomationProperties.Name="Новый статус" />
+                            <Button Content="Сменить статус" Click="ChangeStatus" Style="{StaticResource FieldButton}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

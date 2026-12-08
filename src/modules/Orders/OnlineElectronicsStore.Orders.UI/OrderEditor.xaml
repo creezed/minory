@@ -1,0 +1,39 @@
+<ds:DialogWindow x:Class="OnlineElectronicsStore.Orders.UI.OrderEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Новый заказ" Width="600" Height="500"
+        xmlns:ds="clr-namespace:OnlineElectronicsStore.DesignSystem;assembly=OnlineElectronicsStore.DesignSystem"
+        FocusManager.FocusedElement="{Binding ElementName=Buyer}">
+    <DockPanel x:Name="Form">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Label Content="Покупатель" Target="{Binding ElementName=Buyer}" />
+            <ComboBox x:Name="Buyer" DisplayMemberPath="Name" />
+            <Label Margin="0,8,0,0" Content="Товар" Target="{Binding ElementName=Product}" />
+            <ds:SearchBox Hint="Поиск товара" Margin="0,0,0,8"
+                          TextChanged="SearchProducts" SearchSubmitted="ProductSearchSubmitted"
+                          AutomationProperties.Name="Поиск товара" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Добавить" Click="Add" Style="{StaticResource FieldButton}" Margin="8,0,0,0" />
+                <TextBox DockPanel.Dock="Right" x:Name="Quantity" Text="1" Width="64" Margin="8,0,0,0" AutomationProperties.Name="Количество" />
+                <ComboBox x:Name="Product" DisplayMemberPath="Name" />
+            </DockPanel>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="ErrorText" Style="{StaticResource InlineError}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Content="Отмена" IsCancel="True" Style="{StaticResource FieldButton}" Margin="0,0,8,0" />
+                <Button Content="Создать" IsDefault="True" Click="Save" Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </StackPanel>
+        <DockPanel>
+            <Button DockPanel.Dock="Bottom" Content="Убрать позицию" Click="Remove" HorizontalAlignment="Left"
+                    Style="{StaticResource FieldButton}" Margin="0,8,0,8" />
+            <DataGrid x:Name="Lines" CanUserAddRows="False" IsReadOnly="True" AutoGenerateColumns="False"
+                      HeadersVisibility="Column" SelectionMode="Single" Style="{StaticResource CompactTable}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Товар" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource TableBodyText}" />
+                    <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="112" ElementStyle="{StaticResource TableBodyText}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </DockPanel>
+</ds:DialogWindow>

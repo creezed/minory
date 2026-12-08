@@ -1,0 +1,38 @@
+<ds:DialogWindow x:Class="OnlineElectronicsStore.Catalog.UI.ProductEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ds="clr-namespace:OnlineElectronicsStore.DesignSystem;assembly=OnlineElectronicsStore.DesignSystem"
+        Width="520" Height="640" MinHeight="480"
+        FocusManager.FocusedElement="{Binding ElementName=ProductName}">
+    <DockPanel x:Name="Form">
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="ErrorText" Style="{StaticResource InlineError}" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Content="Отмена" Style="{StaticResource FieldButton}" IsCancel="True" Margin="0,0,12,0" />
+                <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,8,0">
+                <Label Content="Название" Target="{Binding ElementName=ProductName}" />
+                <TextBox x:Name="ProductName" MaxLength="160" Margin="0,0,0,8" />
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,8,8"><Label Content="Артикул" Target="{Binding ElementName=Sku}" /><TextBox x:Name="Sku" MaxLength="40" /></StackPanel>
+                    <StackPanel Margin="0,0,0,8"><Label Content="Бренд" Target="{Binding ElementName=Brand}" /><TextBox x:Name="Brand" MaxLength="90" /></StackPanel>
+                    <StackPanel Margin="0,0,8,8"><Label Content="Категория" Target="{Binding ElementName=Category}" /><ComboBox x:Name="Category" DisplayMemberPath="Name" /></StackPanel>
+                    <StackPanel Margin="0,0,0,8"><Label Content="Дата" Target="{Binding ElementName=Released}" /><DatePicker x:Name="Released" /></StackPanel>
+                    <StackPanel Margin="0,0,8,8"><Label Content="Цена" Target="{Binding ElementName=Price}" /><TextBox x:Name="Price" /></StackPanel>
+                    <StackPanel Margin="0,0,0,8"><Label Content="Валюта" Target="{Binding ElementName=CurrencyField}" /><ComboBox x:Name="CurrencyField" /></StackPanel>
+                    <StackPanel Margin="0,0,8,8"><Label Content="Остаток" Target="{Binding ElementName=Stock}" /><TextBox x:Name="Stock" /></StackPanel>
+                    <StackPanel Margin="0,0,0,8"><Label Content="Оценка" Target="{Binding ElementName=Rating}" /><TextBox x:Name="Rating" /></StackPanel>
+                </UniformGrid>
+                <Label Content="Описание" Target="{Binding ElementName=Description}" />
+                <TextBox x:Name="Description" MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="56" />
+                <DockPanel Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Left" Content="Выбрать фото" Click="ChooseImage" Style="{StaticResource FieldButton}" Margin="0,0,8,0" />
+                    <TextBlock x:Name="ImageName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource MutedText}" />
+                </DockPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</ds:DialogWindow>

@@ -1,0 +1,101 @@
+<Window x:Class="OnlineElectronicsStore.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ds="clr-namespace:OnlineElectronicsStore.DesignSystem;assembly=OnlineElectronicsStore.DesignSystem"
+        Title="Интернет-магазин техники" Height="720" Width="1120" MinHeight="540" MinWidth="860"
+        Language="ru-RU" WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        FontFamily="{StaticResource UiFont}"
+        Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="MenuColumn" Width="264" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.ColumnSpan="2" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" />
+        <TextBlock x:Name="ProductName" Text="Интернет-магазин техники" Margin="16,0"
+                   VerticalAlignment="Center" Style="{StaticResource BrandTitle}" />
+        <DockPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <ContentControl Content="{Binding Header}" VerticalAlignment="Center" />
+                <ds:GlyphButton x:Name="ThemeButton" Margin="8,0,0,0" Click="ToggleTheme" />
+            </StackPanel>
+            <ds:SearchBox x:Name="PageSearch" Margin="0,0,8,0" Visibility="Collapsed"
+                     Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Поиск по текущему разделу"
+                     Hint="Поиск" />
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,8,12,16">
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Background="{DynamicResource LineBrush}" Height="1" Margin="4,0,4,8" />
+                    <Button x:Name="MenuButton" Content="Свернуть меню" Tag="{StaticResource PanelIcon}"
+                            ToolTip="Свернуть меню" AutomationProperties.Name="Свернуть меню"
+                            Click="ToggleMenu" Style="{StaticResource MenuButton}" />
+                </StackPanel>
+                <ListBox x:Name="Navigation" Tag="False"
+                         Style="{StaticResource NavigationList}" SelectionChanged="Navigate"
+                         AutomationProperties.Name="Разделы приложения" VerticalAlignment="Top">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Path x:Name="MenuIcon" Width="18" Height="18" Stretch="Uniform"
+                                      Data="{StaticResource CustomersIcon}" StrokeThickness="1.6"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Stroke="{DynamicResource MutedBrush}" />
+                                <TextBlock x:Name="MenuLabel" Text="{Binding Title}" Margin="8,0,0,0"
+                                           VerticalAlignment="Center" Style="{StaticResource MenuText}" />
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IconKey}" Value="exchange">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource ExchangeIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IconKey}" Value="home">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource HomeIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IconKey}" Value="catalog">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource CatalogIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IconKey}" Value="categories">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource CategoriesIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IconKey}" Value="orders">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource OrdersIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IconKey}" Value="analytics">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource AnalyticsIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IconKey}" Value="settings">
+                                    <Setter TargetName="MenuIcon" Property="Data" Value="{StaticResource SettingsIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="MenuIcon" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="MenuIcon" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                    <Setter TargetName="MenuLabel" Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
+                                    <Setter TargetName="MenuLabel" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <DockPanel Grid.Row="1" Grid.Column="1" Margin="24,16,24,16">
+            <ContentControl DockPanel.Dock="Bottom" Content="{Binding Footer}"
+                            Margin="0,8,0,0" HorizontalAlignment="Right" />
+            <ContentControl x:Name="PageContent" />
+        </DockPanel>
+    </Grid>
+</Window>
