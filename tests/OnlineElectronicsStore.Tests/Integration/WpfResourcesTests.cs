@@ -307,6 +307,8 @@ public sealed class WpfResourcesTests
 
         var categories = Assert.IsType<Border>(analytics.FindName("CategoriesCard"));
         var picker = Assert.IsType<ComboBox>(analytics.FindName("PeriodPicker"));
+        var categoryPicker = Assert.IsType<ComboBox>(analytics.FindName("CategoryPicker"));
+        var emptyTimeline = Assert.IsType<TextBlock>(analytics.FindName("EmptyTimeline"));
         var trend = Assert.IsType<System.Windows.Shapes.Polyline>(analytics.FindName("Trend"));
         var bars = Assert.IsType<ItemsControl>(analytics.FindName("CategoryBars"));
         var total = Assert.IsType<TextBlock>(analytics.FindName("OrderTotal"));
@@ -320,7 +322,9 @@ public sealed class WpfResourcesTests
         Assert.Equal(0, Grid.GetRow(categories));
         Assert.Equal("3", total.Text);
         Assert.Equal(6, trend.Points.Count);
-        Assert.Equal(6L, Assert.IsType<CategoryBar>(Assert.Single(bars.Items)).Quantity);
+        Assert.Equal(9L, bars.Items.Cast<CategoryBar>().Sum(bar => bar.Quantity));
+        Assert.Equal("Все категории", Assert.IsType<CategoryInfo>(categoryPicker.SelectedItem).Name);
+        Assert.Contains(FindVisualChildren<TextBlock>(categoryPicker), label => label.Text == "Все категории");
         Assert.Equal(BrushColor(theme, "AccentBrush"), Assert.IsType<SolidColorBrush>(trend.Stroke).Color);
 
         picker.SelectedIndex = 1;
@@ -331,11 +335,26 @@ public sealed class WpfResourcesTests
         Assert.Equal(0, Grid.GetColumn(categories));
         Assert.Equal(1, Grid.GetRow(categories));
         Assert.Equal("2", total.Text);
-        Assert.Equal(3L, Assert.IsType<CategoryBar>(Assert.Single(bars.Items)).Quantity);
+        var periodBars = bars.Items.Cast<CategoryBar>().ToArray();
+        Assert.Equal(6L, periodBars.Sum(bar => bar.Quantity));
         Assert.Equal(7, trend.Points.Count);
         Assert.True(trend.Points[0].X < trend.Points[^1].X);
         Assert.True(trend.Points[0].Y > trend.Points[^1].Y);
         Assert.Equal(Visibility.Collapsed, message.Visibility);
+
+        var options = categoryPicker.Items.Cast<CategoryInfo>().ToArray();
+        categoryPicker.SelectedItem = options.Single(category => category.Name == "Смартфоны");
+        Assert.Equal("1", total.Text);
+        Assert.Equal(periodBars, bars.Items.Cast<CategoryBar>());
+        categoryPicker.SelectedItem = options.Single(category => category.Name == "Мониторы");
+        Assert.Equal("2", total.Text);
+        categoryPicker.SelectedItem = options.Single(category => category.Name == "Клавиатуры");
+        Assert.Equal("0", total.Text);
+        Assert.Equal(Visibility.Visible, emptyTimeline.Visibility);
+        Assert.Equal(Visibility.Collapsed, message.Visibility);
+        categoryPicker.SelectedIndex = 0;
+        Assert.Equal(Visibility.Collapsed, emptyTimeline.Visibility);
+        Assert.Equal("2", total.Text);
 
         source.Now = source.Now.AddYears(1);
         picker.SelectedIndex = 2;
@@ -438,20 +457,30 @@ public sealed class WpfResourcesTests
     private sealed class AnalyticsFixture : IClock, IOrdersQuery, IProductsQuery
     {
         private static readonly DateTimeOffset Anchor = new(2026, 12, 7, 12, 0, 0, TimeSpan.Zero);
-        private readonly ProductId _product = ProductId.New();
+        private static readonly Guid Monitors = Guid.NewGuid();
+        private readonly ProductInfo _monitor = Product("Мониторы", Monitors);
+        private readonly ProductInfo _secondMonitor = Product("Мониторы", Monitors);
+        private readonly ProductInfo _phone = Product("Смартфоны", Guid.NewGuid());
+        private readonly ProductInfo _keyboard = Product("Клавиатуры", Guid.NewGuid());
         public DateTimeOffset Now { get; set; } = Anchor;
 
         Task<IReadOnlyList<OrderInfo>> IOrdersQuery.ListAsync(CancellationToken token)
             => Task.FromResult<IReadOnlyList<OrderInfo>>(
-                [Order(0, "New", 1), Order(-2, "Fulfilled", 2), Order(-145, "Confirmed", 3), Order(-1, "Cancelled", 100)]);
+                [Order(0, "New", Line(_monitor, 1), Line(_secondMonitor, 1), Line(_phone, 2)),
+                 Order(-2, "Fulfilled", Line(_monitor, 2)),
+                 Order(-145, "Confirmed", Line(_phone, 3)),
+                 Order(-1, "Cancelled", Line(_keyboard, 100))]);
 
         Task<IReadOnlyList<ProductInfo>> IProductsQuery.ListAsync(CancellationToken token)
-            => Task.FromResult<IReadOnlyList<ProductInfo>>(
-                [new(_product, "Мониторы", new ProductInput("A", "A", "", "", Guid.Empty, 10, Currency.Rub, 0, 1, default))]);
+            => Task.FromResult<IReadOnlyList<ProductInfo>>([_monitor, _secondMonitor, _phone, _keyboard]);
 
-        private OrderInfo Order(int offset, string status, int quantity)
-            => new(Guid.NewGuid(), "", CustomerId.New(), Anchor.AddDays(offset), status,
-                [new(_product, quantity, new Money(10, Currency.Rub))]);
+        private static ProductInfo Product(string category, Guid categoryId)
+            => new(ProductId.New(), category, new ProductInput("A", "A", "", "", categoryId, 10, Currency.Rub, 0, 1, default));
+
+        private static OrderItemInfo Line(ProductInfo product, int quantity) => new(product.Id, quantity, product.Price);
+
+        private static OrderInfo Order(int offset, string status, params OrderItemInfo[] lines)
+            => new(Guid.NewGuid(), "", CustomerId.New(), Anchor.AddDays(offset), status, lines);
     }
 
     private sealed class MemoryCustomers(params CustomerDetails[] entries) : ICustomerRepository

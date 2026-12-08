@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using OnlineElectronicsStore.Catalog.Application.Contracts;
 
 namespace OnlineElectronicsStore;
 
@@ -23,9 +24,13 @@ public partial class AnalyticsPage : UserControl
     {
         var model = (AnalyticsPageModel)DataContext;
         PeriodPicker.IsEnabled = false;
+        CategoryPicker.IsEnabled = false;
         try
         {
             await model.LoadAsync();
+            CategoryPicker.ItemsSource = model.Categories;
+            CategoryPicker.SelectedIndex = 0;
+            CategoryPicker.IsEnabled = model.Categories.Count > 1;
             PeriodPicker.IsEnabled = true;
             UpdateCharts();
         }
@@ -38,7 +43,7 @@ public partial class AnalyticsPage : UserControl
         }
     }
 
-    private void PeriodChanged(object sender, SelectionChangedEventArgs e)
+    private void FiltersChanged(object sender, SelectionChangedEventArgs e)
     {
         if (PeriodPicker.IsEnabled)
             UpdateCharts();
@@ -47,7 +52,7 @@ public partial class AnalyticsPage : UserControl
     private void UpdateCharts()
     {
         var model = (AnalyticsPageModel)DataContext;
-        var data = model.ForPeriod((AnalyticsPeriod)PeriodPicker.SelectedItem);
+        var data = model.ForPeriod((AnalyticsPeriod)PeriodPicker.SelectedItem, CategoryPicker.SelectedItem as CategoryInfo);
         _timeline = data.Timeline;
         CategoryBars.ItemsSource = data.Categories;
         var empty = _timeline.Length == 0;
@@ -59,10 +64,15 @@ public partial class AnalyticsPage : UserControl
             return;
         }
 
-        _scale = 2 * Math.Max(1, Math.Ceiling(_timeline.Max(point => point.Count) / 2.0));
         var total = _timeline.Sum(point => point.Count);
+        TimelinePlot.Visibility = total == 0 ? Visibility.Collapsed : Visibility.Visible;
+        EmptyTimeline.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
         OrderTotal.Text = total.ToString("N0", Russian);
         AutomationProperties.SetName(OrderTotal, $"Всего заказов за период: {OrderTotal.Text}");
+        if (total == 0)
+            return;
+
+        _scale = 2 * Math.Max(1, Math.Ceiling(_timeline.Max(point => point.Count) / 2.0));
         TopValue.Text = _scale.ToString("N0", Russian);
         MiddleValue.Text = (_scale / 2).ToString("N0", Russian);
         var format = data.Monthly ? "MMM yy" : "dd.MM";

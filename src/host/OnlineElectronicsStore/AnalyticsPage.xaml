@@ -6,7 +6,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <ComboBox x:Name="PeriodPicker" DockPanel.Dock="Right" Width="180" IsEnabled="False"
                       DisplayMemberPath="Label" AutomationProperties.Name="Период аналитики"
-                      SelectionChanged="PeriodChanged" />
+                      SelectionChanged="FiltersChanged" />
             <TextBlock Text="Аналитика" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
         </DockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -32,7 +32,19 @@
                                            Margin="8,0,0,0" />
                                 <TextBlock Text="Заказы по датам" Style="{StaticResource DetailTitle}" />
                             </DockPanel>
-                            <Grid>
+                            <ComboBox x:Name="CategoryPicker" Width="192" HorizontalAlignment="Left" Margin="0,0,0,12"
+                                      AutomationProperties.Name="Категория заказов на графике"
+                                      SelectionChanged="FiltersChanged" IsEnabled="False">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock x:Name="EmptyTimeline" Text="За этот период заказов в выбранной категории нет."
+                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Visibility="Collapsed"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <Grid x:Name="TimelinePlot">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />

@@ -15,19 +15,24 @@ internal sealed class AnalyticsPageModel(IOrdersQuery orders, IProductsQuery pro
     internal static IReadOnlyList<AnalyticsPeriod> Periods { get; } =
         [new("Всё время", null), new("Последние 7 дней", 7), new("Последние 30 дней", 30), new("Последние 90 дней", 90)];
 
+    private static readonly CategoryInfo AllCategories = new(Guid.Empty, "Все категории");
     private OrderInfo[] _orders = [];
-    private Dictionary<ProductId, string> _categories = [];
+    private Dictionary<ProductId, CategoryInfo> _categories = [];
+
+    internal IReadOnlyList<CategoryInfo> Categories { get; private set; } = [AllCategories];
 
     internal async Task LoadAsync()
     {
         var ordersTask = orders.ListAsync();
         var productsTask = products.ListAsync();
         await Task.WhenAll(ordersTask, productsTask);
-        _categories = (await productsTask).ToDictionary(product => product.Id, product => product.Category);
+        _categories = (await productsTask).ToDictionary(product => product.Id,
+            product => new CategoryInfo(product.Details.CategoryId, product.Category));
+        Categories = [AllCategories, .. _categories.Values.Distinct().OrderBy(category => category.Name)];
         _orders = (await ordersTask).Where(order => order.Status != "Cancelled").ToArray();
     }
 
-    internal AnalyticsData ForPeriod(AnalyticsPeriod period)
+    internal AnalyticsData ForPeriod(AnalyticsPeriod period, CategoryInfo? category = null)
     {
         var today = DateOnly.FromDateTime(clock.Now.LocalDateTime);
         DateOnly? from = period.Days is int days ? today.AddDays(1 - days) : null;
@@ -39,7 +44,10 @@ internal sealed class AnalyticsPageModel(IOrdersQuery orders, IProductsQuery pro
         var first = from ?? dated.Min(item => item.Date);
         var last = from is null ? dated.Max(item => item.Date) : today;
         var monthly = last.DayNumber - first.DayNumber >= 90;
-        var counts = dated.GroupBy(item => monthly ? StartOfMonth(item.Date) : item.Date)
+        var categoryId = category?.Id ?? Guid.Empty;
+        var counts = dated.Where(item => categoryId == Guid.Empty ||
+                item.Order.Lines.Any(line => _categories.GetValueOrDefault(line.ProductId)?.Id == categoryId))
+            .GroupBy(item => monthly ? StartOfMonth(item.Date) : item.Date)
             .ToDictionary(group => group.Key, group => group.Count());
         var timeline = new List<OrderBucket>();
         var date = monthly ? StartOfMonth(first) : first;
@@ -53,7 +61,7 @@ internal sealed class AnalyticsPageModel(IOrdersQuery orders, IProductsQuery pro
         }
 
         var totals = dated.SelectMany(item => item.Order.Lines)
-            .GroupBy(line => _categories.GetValueOrDefault(line.ProductId, "Без категории"))
+            .GroupBy(line => _categories.GetValueOrDefault(line.ProductId)?.Name ?? "Без категории")
             .Select(group => (Name: group.Key, Quantity: group.Sum(line => (long)line.Quantity)))
             .OrderByDescending(item => item.Quantity).ThenBy(item => item.Name).ToArray();
         var maximum = totals.Length == 0 ? 1 : totals[0].Quantity;
